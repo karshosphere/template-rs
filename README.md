@@ -42,10 +42,11 @@ $ copier update --defaults --answers-file .copier-rs-answers.yml
 * A `main` that takes arguments and prints `--help` and `--version`, using only the standard library. The Makefile compiles in the version CI is releasing, so the binary reports it; local builds use `git describe --tags`. `Cargo.toml` has no version of its own, so the release tags stay the only place it is kept.
 * Unit tests for the argument handling, and `tests/cli.rs`, which checks the built binary's `--help` and `--version`.
 * A `Makefile`:
-  * `make build` builds a debug binary into `target/debug/`.
+  * `make build` builds debug binaries into `target/debug/`.
   * `make format` formats the sources with rustfmt; `make format-dry-run` fails if any need it.
   * `make test` runs clippy with warnings as errors, then the tests.
-  * `make release` cross-compiles a stripped binary per release target into `dist/` with cargo-zigbuild. Linux builds link musl statically.
+  * `make release` cross-compiles a stripped binary per release target into `dist/` with cargo-zigbuild, for each binary listed in `BINARIES`. Linux builds link musl statically.
+  * Every target covers the whole Cargo workspace, so a project can split into several crates and binaries without editing the Makefile beyond `BINARIES`.
 * A dev container with Rust, rustfmt, clippy, gcc, make, zig and cargo-zigbuild.
 * The shared CI from [template-github-ci](https://github.com/karshosphere/template-github-ci): it runs the four make targets in the dev container, works out each release's version from the commit messages, and publishes a GitHub release on each merge to main.
 * A `renovate.json` using the shared Renovate settings, and a `Cargo.lock`. The project owns both; updates never overwrite them.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Cross-compiles one binary per release target into dist/, using cargo-zigbuild.
-# Usage: scripts/release.sh <name> [target...]
+# Cross-compiles every binary for each release target into dist/, using cargo-zigbuild.
+# Usage: scripts/release.sh "<binary...>" [target...]
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,7 +20,7 @@ rust_target() {
     esac
 }
 
-name="$1"
+read -r -a binaries <<< "$1"
 shift
 
 # the gnullvm standard library unwinds with libunwind, which zig only links when asked
@@ -37,6 +37,8 @@ for target in "$@"; do
     echo "Building $target"
     rustup target add "$triple"
     # Linux builds link musl statically, so they run on any distribution
-    cargo zigbuild --locked --release --target "$triple"
-    cp "target/$triple/release/$name$suffix" "dist/$name-$target$suffix"
+    cargo zigbuild --locked --workspace --release --target "$triple"
+    for binary in "${binaries[@]}"; do
+        cp "target/$triple/release/$binary$suffix" "dist/$binary-$target$suffix"
+    done
 done

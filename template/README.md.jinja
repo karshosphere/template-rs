@@ -57,9 +57,9 @@ $ make format-dry-run   # list files that need formatting
 
 ## Release
 
-`make release` builds the project for each release target chosen when it was generated{% if release_targets | reject('equalto', 'none') | list %} ({{ release_targets | join(', ') }}){% endif %}, writing one binary per target into `dist/`. With no targets, `dist/` is left empty.
+`make release` builds the project for each release target chosen when it was generated{% if release_targets | reject('equalto', 'none') | list %} ({{ release_targets | join(', ') }}){% endif %}, writing one file per binary and target into `dist/`. With no targets, `dist/` is left empty.
 
-The targets are set in the `Makefile`, in `RELEASE_TARGETS`, and cross-compiled with cargo-zigbuild by `scripts/release.sh`. Linux builds link musl statically.
+`BINARIES` and `RELEASE_TARGETS` in the `Makefile` set what is built, and `scripts/release.sh` cross-compiles it with cargo-zigbuild. Linux builds link musl statically. A Cargo workspace with several binaries lists each of them in `BINARIES`; `make build` and `make test` already cover the whole workspace.
 
 
 
