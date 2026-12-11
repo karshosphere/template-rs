@@ -15,6 +15,7 @@ $ copier copy --trust gh:karshosphere/template-rs path/to/project
 Copier asks for:
 * **Project Name** and an optional **Project Description**.
 * **Release Targets:** platforms `make release` builds for, or none. The same targets as the Go and C/C++ templates, cross-compiled with cargo-zigbuild.
+* **macOS Runner:** whether CI also checks the project on a GitHub macOS runner and builds the Apple targets there natively. Cross-compiling covers most projects; this is for code that only runs on macOS, or crates that link Apple frameworks, which zig cannot. macOS runners cost ten times the Linux rate on private repositories.
 
 `--trust` lets the template run `git` to create the repository and its first commit.
 
@@ -48,6 +49,7 @@ $ copier update --defaults --answers-file .copier-rs-answers.yml
   * `make release` cross-compiles a stripped binary per release target into `dist/` with cargo-zigbuild, for each binary listed in `BINARIES`. Linux builds link musl statically.
   * Every target covers the whole Cargo workspace, so a project can split into several crates and binaries without editing the Makefile beyond `BINARIES`.
 * A dev container with Rust, rustfmt, clippy, gcc, make, zig and cargo-zigbuild.
+* With the macOS runner, a `make native-setup` target that installs the Rust the Dockerfile pins, using the runner's rustup. `make release` then builds the Apple targets only on macOS, natively, and the others only in the dev container.
 * The shared CI from [template-github-ci](https://github.com/karshosphere/template-github-ci): it runs the four make targets in the dev container, works out each release's version from the commit messages, and publishes a GitHub release on each merge to main.
 * A `renovate.json` using the shared Renovate settings, and a `Cargo.lock`. The project owns both; updates never overwrite them.
 

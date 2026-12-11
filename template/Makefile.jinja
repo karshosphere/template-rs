@@ -10,8 +10,16 @@ RELEASE_TARGETS := {% for target in release_targets if target != 'none' %}{{ tar
 
 # the binaries compile this in, and cargo rebuilds whenever it changes
 export PROJECT_VERSION := $(VERSION)
+{% if macos_runner %}
+# the macOS runner builds the Apple targets natively, and the dev container the rest
+export APPLE_NATIVE := true
 
-.PHONY: build format format-dry-run test release
+ifeq ($(shell uname -s),Darwin)
+# the same Rust as the dev container, read from the Dockerfile so it is pinned in one place
+export RUSTUP_TOOLCHAIN := $(shell sed -n 's|^COPY --from=rust:\([0-9.]*\)-.*|\1|p' Dockerfile | head -n 1)
+endif
+{% endif %}
+.PHONY: build format format-dry-run test release{% if macos_runner %} native-setup{% endif %}
 
 build:
 	cargo build --locked --workspace
@@ -28,3 +36,10 @@ test:
 
 release:
 	./scripts/release.sh "$(BINARIES)" $(RELEASE_TARGETS)
+{%- if macos_runner %}
+
+# CI's macOS job runs this first, as the runner has rustup but not the pinned Rust
+native-setup:
+	@command -v rustup > /dev/null || { echo "native-setup needs rustup, from https://rustup.rs" >&2; exit 1; }
+	rustup toolchain install $(RUSTUP_TOOLCHAIN) --profile minimal --component rustfmt,clippy
+{%- endif %}

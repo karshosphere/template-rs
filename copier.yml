@@ -60,6 +60,13 @@ release_targets:
     "none" cannot be combined with other targets
     {% endif %}
 
+# also checks the project, and builds the Apple targets, natively on a GitHub macOS runner
+macos_runner:
+  qmark: "\n >"
+  help: "macOS Runner (native checks and Apple builds in CI):"
+  type: bool
+  default: false
+
 
 #===============================================================================
 # Defaults
